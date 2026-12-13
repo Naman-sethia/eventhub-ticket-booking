@@ -1,6 +1,7 @@
 const express = require('express');
 const { authenticate, requireAdmin } = require('../middleware/auth');
 const eventService = require('../services/eventService');
+const bookingService = require('../services/bookingService');
 
 const router = express.Router();
 
@@ -44,6 +45,26 @@ router.delete('/:id', authenticate, requireAdmin, (req, res, next) => {
   try {
     const result = eventService.deleteEvent(req.params.id);
     res.status(200).json(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/:id/book', authenticate, (req, res, next) => {
+  try {
+    const tickets = req.body ? req.body.tickets : undefined;
+    const booking = bookingService.bookTickets(req.user.id, req.params.id, tickets);
+    res.status(201).json(booking);
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/:id/add-seats', authenticate, requireAdmin, (req, res, next) => {
+  try {
+    const seats = req.body ? req.body.seats : undefined;
+    const updated = eventService.addSeats(req.params.id, seats);
+    res.status(200).json(updated);
   } catch (err) {
     next(err);
   }

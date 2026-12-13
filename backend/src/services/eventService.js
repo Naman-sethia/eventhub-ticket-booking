@@ -198,10 +198,49 @@ function deleteEvent(idParam) {
   return { message: 'Event deleted successfully' };
 }
 
+function addSeats(idParam, seatsInput) {
+  const eventId = Number(idParam);
+  if (!Number.isInteger(eventId) || eventId <= 0) {
+    throw new AppError(400, 'Invalid event id');
+  }
+
+  if (
+    seatsInput === undefined ||
+    seatsInput === null ||
+    seatsInput === '' ||
+    typeof seatsInput === 'boolean' ||
+    Array.isArray(seatsInput)
+  ) {
+    throw new AppError(400, 'seats must be a whole number >= 1');
+  }
+
+  const seatsToAdd = Number(seatsInput);
+  if (!Number.isInteger(seatsToAdd) || seatsToAdd < 1) {
+    throw new AppError(400, 'seats must be a whole number >= 1');
+  }
+
+  const db = getDb();
+  const addSeatsTx = db.transaction(() => {
+    const existing = db.prepare('SELECT id FROM events WHERE id = ?').get(eventId);
+    if (!existing) {
+      throw new AppError(404, 'Event not found');
+    }
+
+    db.prepare('UPDATE events SET seats_available = seats_available + ? WHERE id = ?').run(
+      seatsToAdd,
+      eventId
+    );
+    return db.prepare('SELECT * FROM events WHERE id = ?').get(eventId);
+  });
+
+  return addSeatsTx();
+}
+
 module.exports = {
   createEvent,
   getUpcomingEvents,
   searchUpcomingEvents,
   updateEvent,
   deleteEvent,
+  addSeats,
 };

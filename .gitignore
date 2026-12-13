@@ -8,6 +8,7 @@ node_modules/
 
 # SQLite databases
 *.sqlite
+*.sqlite-*
 *.sqlite3
 *.db
 
